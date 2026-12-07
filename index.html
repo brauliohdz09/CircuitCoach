@@ -1,0 +1,2345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f5f1">
+    <title>CircuitCoach — Electricity, made intuitive.</title>
+
+    <style>
+        :root {
+            --background: #f6f5f1;
+            --surface: #ffffff;
+            --ink: #222522;
+            --muted: #737970;
+            --border: #dedfd8;
+            --accent: #648363;
+            --accent-light: #e9ede5;
+            --danger: #b64b42;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont,
+            "Segoe UI", Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button, input, a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #8ca787;
+            outline-offset: 3px;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: auto;
+            padding: 0 40px;
+        }
+
+        /* Navigation */
+
+        .topbar {
+            border-bottom: 1px solid var(--border);
+            background: rgba(246, 245, 241, 0.94);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+        }
+
+        .navigation {
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: none;
+            border: none;
+            color: var(--ink);
+            padding: 0;
+            font-size: 22px;
+            font-weight: 750;
+            letter-spacing: -1.2px;
+        }
+
+        .logo {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            background: var(--ink);
+            border-radius: 10px;
+        }
+
+        .logo svg {
+            width: 27px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-link {
+            background: none;
+            border: none;
+            padding: 10px 0;
+            color: var(--muted);
+            font-size: 14px;
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--ink);
+        }
+
+        .nav-link.active::after {
+            content: "";
+            position: absolute;
+            bottom: 3px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--ink);
+        }
+
+        .version {
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Typography */
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 650;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .hero {
+            padding: 65px 0 45px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 5.5vw, 76px);
+            line-height: 1.06;
+            letter-spacing: -0.055em;
+            font-weight: 650;
+            max-width: 900px;
+            margin: 16px 0 20px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 600px;
+            font-size: 17px;
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 23px;
+            font-weight: 650;
+            letter-spacing: -0.7px;
+            margin: 0 0 10px;
+        }
+
+        h3 {
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: -0.4px;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .small {
+            font-size: 13px;
+        }
+
+        /* Main workspace */
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr)
+                minmax(0, 1fr);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .workspace-left {
+            padding: 28px;
+            min-width: 0;
+        }
+
+        .workspace-right {
+            padding: 28px;
+            border-left: 1px solid var(--border);
+        }
+
+        .workspace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .workspace-header h2 {
+            margin: 0;
+        }
+
+        .circuit-status {
+            font-family: monospace;
+            color: var(--accent);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        #diagram {
+            background: #f5f6f2;
+            border: 1px solid #e3e6de;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #diagram svg {
+            width: 100%;
+            display: block;
+        }
+
+        .wire {
+            fill: none;
+            stroke: #454c43;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .resistor {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .diagram-label {
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 11px;
+            fill: #454c43;
+        }
+
+        .current-label {
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 11px;
+            fill: var(--accent);
+        }
+
+        #circuitDescription {
+            font-size: 14px;
+            color: var(--muted);
+            margin: 20px 0 0;
+        }
+
+        /* Circuit selection */
+
+        .circuit-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            padding: 5px;
+            background: #f0f1ed;
+            border-radius: 10px;
+            margin-bottom: 24px;
+        }
+
+        .circuit-option {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            border-radius: 7px;
+            padding: 11px 5px;
+            font-size: 13px;
+            font-weight: 550;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .circuit-option.active {
+            background: var(--ink);
+            color: white;
+        }
+
+        .circuit-option:not(.active):hover {
+            background: #e1e4dd;
+        }
+
+        /* Inputs */
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 550;
+            margin-bottom: 8px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fafbf8;
+            color: var(--ink);
+            padding: 14px 48px 14px 15px;
+            font-size: 18px;
+            font-variant-numeric: tabular-nums;
+            transition: border-color 0.2s;
+            appearance: textfield;
+        }
+
+        input::-webkit-inner-spin-button,
+        input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input:hover {
+            border-color: #aeb7a9;
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .primary-button,
+        .secondary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border-radius: 9px;
+            padding: 13px 20px;
+            font-size: 14px;
+            font-weight: 550;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .primary-button {
+            border: 1px solid var(--ink);
+            background: var(--ink);
+            color: white;
+        }
+
+        .primary-button:hover:not(:disabled) {
+            background: #41483e;
+            transform: translateY(-1px);
+        }
+
+        .secondary-button {
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--ink);
+        }
+
+        .secondary-button:hover:not(:disabled) {
+            background: #eceee8;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .reset-button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 13px;
+            display: block;
+            margin: 12px auto 0;
+        }
+
+        .reset-button:hover {
+            color: var(--ink);
+        }
+
+        #error {
+            color: var(--danger);
+            font-size: 13px;
+        }
+
+        #error:empty {
+            display: none;
+        }
+
+        /* Measurement output */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 34px 0 14px;
+        }
+
+        .section-heading h2 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 0;
+        }
+
+        .output-status {
+            color: var(--accent);
+            font-size: 12px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .measurement {
+            padding: 26px;
+            min-width: 0;
+        }
+
+        .measurement + .measurement {
+            border-left: 1px solid var(--border);
+        }
+
+        .measurement-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .measurement-value {
+            font-size: clamp(26px, 4vw, 48px);
+            font-weight: 550;
+            letter-spacing: -2px;
+            line-height: 1.3;
+            margin: 8px 0 0;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+        }
+
+        .measurement-unit {
+            color: var(--accent);
+            font-size: 13px;
+        }
+
+        /* Explanation */
+
+        .analysis {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 40px;
+            padding: 32px;
+            margin-top: 25px;
+            background: var(--accent-light);
+            border-radius: 14px;
+        }
+
+        .analysis h2 {
+            font-size: 29px;
+            margin-top: 12px;
+            line-height: 1.2;
+        }
+
+        .analysis p {
+            color: #626e5e;
+            font-size: 14px;
+        }
+
+        .calculation-step {
+            display: grid;
+            grid-template-columns: 32px 1fr;
+            gap: 10px;
+            padding: 12px 0;
+        }
+
+        .calculation-step + .calculation-step {
+            border-top: 1px solid #d0d8cb;
+        }
+
+        .step-number {
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        .step-title {
+            font-size: 12px;
+            color: #626e5e;
+        }
+
+        .step-formula {
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Practice page */
+
+        .practice-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr)
+                minmax(0, 1fr);
+            gap: 24px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .practice-question {
+            font-size: clamp(22px, 3vw, 32px);
+            line-height: 1.4;
+            letter-spacing: -0.8px;
+            font-weight: 550;
+            margin: 24px 0 30px;
+        }
+
+        .answer-field {
+            max-width: 360px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .score-number {
+            font-size: 62px;
+            letter-spacing: -4px;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+            font-weight: 550;
+            margin-top: 20px;
+        }
+
+        .progress-track {
+            background: #edf0e9;
+            height: 7px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        #progressBar {
+            width: 0%;
+            height: 100%;
+            background: var(--accent);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+            font-size: 14px;
+        }
+
+        .feedback-box {
+            background: var(--accent-light);
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 18px;
+            font-size: 14px;
+            white-space: pre-line;
+        }
+
+        .feedback-box:empty {
+            display: none;
+        }
+
+        #feedback {
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .correct {
+            color: var(--accent);
+        }
+
+        .incorrect {
+            color: var(--danger);
+        }
+
+        /* About page */
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .about-grid p {
+            color: var(--muted);
+        }
+
+        .technology-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .technology {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .about-note {
+            background: var(--accent-light);
+            border-radius: 14px;
+            padding: 25px;
+            margin-top: 24px;
+        }
+
+        /* Footer and animations */
+
+        footer {
+            border-top: 1px solid var(--border);
+            margin-top: 70px;
+            padding: 26px 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 12px;
+            gap: 20px;
+        }
+
+        .offline-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .page {
+            animation: page-in 0.35s ease both;
+        }
+
+        @keyframes page-in {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                padding: 0 22px;
+            }
+
+            .workspace,
+            .practice-layout,
+            .analysis,
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workspace-right {
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+
+            .analysis {
+                gap: 15px;
+            }
+
+            .hero {
+                padding: 45px 0 30px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .navigation {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 15px 0;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .workspace-left,
+            .workspace-right,
+            .panel,
+            .analysis {
+                padding: 20px;
+            }
+
+            .measurement {
+                padding: 14px 10px;
+            }
+
+            .measurement-label {
+                font-size: 11px;
+            }
+
+            .measurement-value {
+                font-size: 25px;
+                letter-spacing: -1px;
+            }
+
+            .measurement-unit {
+                font-size: 11px;
+            }
+
+            footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+
+<header class="topbar">
+    <div class="container navigation">
+
+        <button class="brand" onclick="showPage('explore')"
+                aria-label="CircuitCoach home">
+
+            <span class="logo">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M3 16 H9 L12 7 L19 25 L23 16 H29"
+                          stroke="white"
+                          stroke-width="2"
+                          stroke-linejoin="round"
+                          fill="none"/>
+                </svg>
+            </span>
+
+            circuitcoach.
+
+        </button>
+
+        <nav class="nav-links" aria-label="Main navigation">
+
+            <button class="nav-link active"
+                    data-page="explore"
+                    onclick="showPage('explore')">
+                Explore
+            </button>
+
+            <button class="nav-link"
+                    data-page="practice"
+                    onclick="showPage('practice')">
+                Practice
+            </button>
+
+            <button class="nav-link"
+                    data-page="about"
+                    onclick="showPage('about')">
+                About
+            </button>
+
+        </nav>
+
+        <span class="version">V1.0</span>
+
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- Explore page -->
+
+    <section id="explore" class="page">
+
+        <div class="hero">
+
+            <div class="eyebrow">
+                01 / The circuit lab
+            </div>
+
+            <h1>Electricity,<br>made intuitive.</h1>
+
+            <p>
+                A space to explore, experiment and understand
+                the fundamentals of electrical engineering.
+            </p>
+
+        </div>
+
+        <div class="workspace">
+
+            <div class="workspace-left">
+
+                <div class="workspace-header">
+
+                    <h2>Circuit workspace</h2>
+
+                    <span id="circuitStatus"
+                          class="circuit-status">
+                        DC / SINGLE
+                    </span>
+
+                </div>
+
+                <div id="diagram"></div>
+
+                <p id="circuitDescription"></p>
+
+            </div>
+
+            <div class="workspace-right">
+
+                <h2>Configuration</h2>
+
+                <p class="muted small">
+                    Adjust the components to explore
+                    how your circuit behaves.
+                </p>
+
+                <label>Circuit topology</label>
+
+                <div class="circuit-options"
+                     role="group"
+                     aria-label="Circuit topology">
+
+                    <button class="circuit-option active"
+                            data-type="single"
+                            onclick="setCircuit('single')">
+                        Single
+                    </button>
+
+                    <button class="circuit-option"
+                            data-type="series"
+                            onclick="setCircuit('series')">
+                        Series
+                    </button>
+
+                    <button class="circuit-option"
+                            data-type="parallel"
+                            onclick="setCircuit('parallel')">
+                        Parallel
+                    </button>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="voltage">
+                        Source voltage
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <input type="number"
+                               id="voltage"
+                               value="12"
+                               min="0"
+                               step="any"
+                               oninput="refreshCircuit()">
+
+                        <span class="input-unit">V</span>
+
+                    </div>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="resistance">
+                        Resistor 01
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <input type="number"
+                               id="resistance"
+                               value="100"
+                               step="any"
+                               oninput="refreshCircuit()">
+
+                        <span class="input-unit">Ω</span>
+
+                    </div>
+
+                </div>
+
+                <div id="secondResistor" class="field" hidden>
+
+                    <label for="resistance2">
+                        Resistor 02
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <input type="number"
+                               id="resistance2"
+                               value="200"
+                               step="any"
+                               oninput="refreshCircuit()">
+
+                        <span class="input-unit">Ω</span>
+
+                    </div>
+
+                </div>
+
+                <button class="primary-button full-width"
+                        onclick="calculate()">
+
+                    Run simulation
+
+                    <span aria-hidden="true">→</span>
+
+                </button>
+
+                <button class="reset-button"
+                        onclick="resetSimulator()">
+
+                    Reset configuration
+
+                </button>
+
+                <p id="error" role="alert"></p>
+
+            </div>
+
+        </div>
+
+        <div class="section-heading">
+
+            <h2>Measurement output</h2>
+
+            <span id="outputStatus" class="output-status">
+                Ready
+            </span>
+
+        </div>
+
+        <div class="results-grid" aria-live="polite">
+
+            <div class="measurement">
+
+                <div class="measurement-label">
+                    Resistance
+                </div>
+
+                <div id="resultResistance"
+                     class="measurement-value">
+                    —
+                </div>
+
+                <div id="resistanceUnit"
+                     class="measurement-unit">
+                    Ω
+                </div>
+
+            </div>
+
+            <div class="measurement">
+
+                <div class="measurement-label">
+                    Current
+                </div>
+
+                <div id="resultCurrent"
+                     class="measurement-value">
+                    —
+                </div>
+
+                <div id="currentUnit"
+                     class="measurement-unit">
+                    A
+                </div>
+
+            </div>
+
+            <div class="measurement">
+
+                <div class="measurement-label">
+                    Power
+                </div>
+
+                <div id="resultPower"
+                     class="measurement-value">
+                    —
+                </div>
+
+                <div id="powerUnit"
+                     class="measurement-unit">
+                    W
+                </div>
+
+            </div>
+
+        </div>
+
+        <section id="analysis" class="analysis" hidden>
+
+            <div>
+
+                <div class="eyebrow">
+                    The science behind it
+                </div>
+
+                <h2 id="conceptTitle"></h2>
+
+                <p id="conceptText"></p>
+
+            </div>
+
+            <div>
+
+                <div class="calculation-step">
+
+                    <span class="step-number">01</span>
+
+                    <div>
+
+                        <div class="step-title">
+                            Equivalent resistance
+                        </div>
+
+                        <div id="resistanceFormula"
+                             class="step-formula"></div>
+
+                    </div>
+
+                </div>
+
+                <div class="calculation-step">
+
+                    <span class="step-number">02</span>
+
+                    <div>
+
+                        <div class="step-title">
+                            Ohm's Law
+                        </div>
+
+                        <div id="currentFormula"
+                             class="step-formula"></div>
+
+                    </div>
+
+                </div>
+
+                <div class="calculation-step">
+
+                    <span class="step-number">03</span>
+
+                    <div>
+
+                        <div class="step-title">
+                            Electrical power
+                        </div>
+
+                        <div id="powerFormula"
+                             class="step-formula"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </section>
+
+    <!-- Practice page -->
+
+    <section id="practice" class="page" hidden>
+
+        <div class="hero">
+
+            <div class="eyebrow">
+                02 / The practice room
+            </div>
+
+            <h1>Make it<br>second nature.</h1>
+
+            <p>
+                Build confidence through practice.
+                Every question is another opportunity
+                to understand the fundamentals.
+            </p>
+
+        </div>
+
+        <div class="practice-layout">
+
+            <div class="panel">
+
+                <div id="topic" class="eyebrow"></div>
+
+                <div id="question"
+                     class="practice-question"></div>
+
+                <div class="answer-field">
+
+                    <label for="answer">Your answer</label>
+
+                    <div class="input-wrap">
+
+                        <input type="number"
+                               id="answer"
+                               step="any"
+                               placeholder="0">
+
+                        <span id="unit"
+                              class="input-unit"></span>
+
+                    </div>
+
+                </div>
+
+                <div class="button-row">
+
+                    <button id="checkButton"
+                            class="primary-button"
+                            onclick="checkAnswer()">
+                        Check answer →
+                    </button>
+
+                    <button id="hintButton"
+                            class="secondary-button"
+                            onclick="showHint()">
+                        Show hint
+                    </button>
+
+                    <button class="secondary-button"
+                            onclick="generateQuestion()">
+                        Next question
+                    </button>
+
+                </div>
+
+                <div id="hint"
+                     class="feedback-box"></div>
+
+                <p id="feedback"
+                   aria-live="polite"></p>
+
+                <div id="solution"
+                     class="feedback-box"></div>
+
+            </div>
+
+            <aside class="panel">
+
+                <div class="eyebrow">
+                    Your session
+                </div>
+
+                <h2 style="margin-top:12px;">
+                    Learning progress
+                </h2>
+
+                <div id="accuracy"
+                     class="score-number">
+                    —
+                </div>
+
+                <div class="muted small">
+                    Answer accuracy
+                </div>
+
+                <div class="progress-track"
+                     role="progressbar"
+                     aria-label="Answer accuracy"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="0">
+
+                    <div id="progressBar"></div>
+
+                </div>
+
+                <div class="stat-row">
+                    <span>Correct answers</span>
+                    <strong id="correctCount">0</strong>
+                </div>
+
+                <div class="stat-row">
+                    <span>Questions answered</span>
+                    <strong id="totalCount">0</strong>
+                </div>
+
+                <div class="stat-row">
+                    <span>Current streak</span>
+                    <strong id="streakCount">0</strong>
+                </div>
+
+                <div class="stat-row">
+                    <span>Best streak</span>
+                    <strong id="bestStreak">0</strong>
+                </div>
+
+                <button class="secondary-button full-width"
+                        style="margin-top:24px;"
+                        onclick="resetScore()">
+                    Reset session
+                </button>
+
+            </aside>
+
+        </div>
+
+    </section>
+
+    <!-- About page -->
+
+    <section id="about" class="page" hidden>
+
+        <div class="hero">
+
+            <div class="eyebrow">
+                03 / Behind the project
+            </div>
+
+            <h1>Built for<br>curious minds.</h1>
+
+            <p>
+                Exploring the intersection of engineering,
+                software development and education.
+            </p>
+
+        </div>
+
+        <div class="about-grid">
+
+            <article class="panel">
+
+                <div class="eyebrow">The idea</div>
+
+                <h2 style="margin-top:14px;">
+                    Beyond memorizing formulas.
+                </h2>
+
+                <p>
+                    Learning electrical engineering can feel
+                    abstract when concepts are presented only
+                    through equations and textbook problems.
+                </p>
+
+                <p>
+                    CircuitCoach connects mathematical
+                    calculations with interactive circuit
+                    diagrams, experimentation and immediate
+                    learning feedback.
+                </p>
+
+            </article>
+
+            <article class="panel">
+
+                <div class="eyebrow">The process</div>
+
+                <h2 style="margin-top:14px;">
+                    Developed with AI assistance.
+                </h2>
+
+                <p>
+                    CircuitCoach began as a C++ console
+                    application and evolved into an
+                    interactive browser-based learning tool.
+                </p>
+
+                <p>
+                    Generative AI assisted with code
+                    development, explanations, debugging,
+                    testing strategies and interface design.
+                </p>
+
+                <p>
+                    The application itself uses mathematical
+                    formulas and rule-based feedback,
+                    rather than a live AI model.
+                </p>
+
+            </article>
+
+            <article class="panel">
+
+                <div class="eyebrow">The technology</div>
+
+                <h2 style="margin-top:14px;">
+                    Simple by design.
+                </h2>
+
+                <div class="technology-list">
+
+                    <span class="technology">C++ prototype</span>
+                    <span class="technology">HTML</span>
+                    <span class="technology">CSS</span>
+                    <span class="technology">JavaScript</span>
+                    <span class="technology">SVG</span>
+
+                </div>
+
+                <p>
+                    No external dependencies, subscriptions
+                    or paid APIs. The application runs
+                    directly in a web browser.
+                </p>
+
+            </article>
+
+            <article class="panel">
+
+                <div class="eyebrow">The developer</div>
+
+                <h2 style="margin-top:14px;">
+                    An engineering student project.
+                </h2>
+
+                <p>
+                    Created as a personal learning project
+                    by an Electrical and Computer Engineering
+                    undergraduate at NYU Tandon School
+                    of Engineering.
+                </p>
+
+                <p>
+                    The goal is to explore how technology
+                    can make technical education more
+                    accessible, engaging and intuitive.
+                </p>
+
+            </article>
+
+        </div>
+
+        <div class="about-note">
+
+            <strong>Scope of the application</strong>
+
+            <p class="muted small">
+                CircuitCoach is an educational tool for
+                ideal DC circuits with up to two resistors.
+                It is not intended to replace professional
+                circuit simulation software or laboratory
+                safety procedures.
+            </p>
+
+        </div>
+
+    </section>
+
+    <footer>
+
+        <span>circuitcoach. — Designed for curious minds.</span>
+
+        <span class="offline-status">
+            <span class="status-dot"></span>
+            Offline capable · V1.0
+        </span>
+
+    </footer>
+
+</main>
+
+<script>
+
+    // Access HTML elements by ID
+
+    function el(id) {
+        return document.getElementById(id);
+    }
+
+    // Navigation
+
+    function showPage(page) {
+
+        document.querySelectorAll(".page").forEach(section => {
+            section.hidden = section.id !== page;
+        });
+
+        document.querySelectorAll(".nav-link").forEach(button => {
+
+            let active = button.dataset.page === page;
+
+            button.classList.toggle("active", active);
+
+            if (active) {
+                button.setAttribute("aria-current", "page");
+            } else {
+                button.removeAttribute("aria-current");
+            }
+
+        });
+
+        window.scrollTo({ top: 0, behavior: "instant" });
+
+    }
+
+    // Circuit configuration
+
+    let circuitType = "single";
+
+    function getValues() {
+
+        return {
+            type: circuitType,
+            voltage: parseFloat(el("voltage").value),
+            r1: parseFloat(el("resistance").value),
+            r2: parseFloat(el("resistance2").value)
+        };
+
+    }
+
+    function validValues(values) {
+
+        return Number.isFinite(values.voltage) &&
+            values.voltage >= 0 &&
+            Number.isFinite(values.r1) &&
+            values.r1 > 0 &&
+            (values.type === "single" ||
+                (Number.isFinite(values.r2) &&
+                    values.r2 > 0));
+
+    }
+
+    function totalResistance(values) {
+
+        if (values.type === "single") {
+            return values.r1;
+        }
+
+        if (values.type === "series") {
+            return values.r1 + values.r2;
+        }
+
+        return 1 / (1 / values.r1 + 1 / values.r2);
+
+    }
+
+    function formatValue(value) {
+
+        if (!Number.isFinite(value)) {
+            return "?";
+        }
+
+        return Number(value.toPrecision(5)).toString();
+
+    }
+
+    // Display values using appropriate engineering units
+
+    function engineeringValue(value, unit) {
+
+        let magnitude = Math.abs(value);
+
+        if (magnitude >= 1000000) {
+
+            return {
+                value: formatValue(value / 1000000),
+                unit: "M" + unit
+            };
+
+        }
+
+        if (magnitude >= 1000) {
+
+            return {
+                value: formatValue(value / 1000),
+                unit: "k" + unit
+            };
+
+        }
+
+        if (magnitude > 0 && magnitude < 0.001) {
+
+            return {
+                value: formatValue(value * 1000000),
+                unit: "µ" + unit
+            };
+
+        }
+
+        if (magnitude > 0 && magnitude < 1) {
+
+            return {
+                value: formatValue(value * 1000),
+                unit: "m" + unit
+            };
+
+        }
+
+        return {
+            value: formatValue(value),
+            unit: unit
+        };
+
+    }
+
+    // Draw a resistor
+
+    function resistor(x, y, width) {
+
+        let step = width / 8;
+
+        return `
+            <path class="resistor"
+                d="M${x} ${y}
+                l${step} -9
+                l${step} 18
+                l${step} -18
+                l${step} 18
+                l${step} -18
+                l${step} 18
+                l${step} -18
+                l${step} 9"/>
+        `;
+
+    }
+
+    // Animated conventional current markers
+
+    function currentMarkers(path, count, duration) {
+
+        if (window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches) {
+            return "";
+        }
+
+        let markers = "";
+
+        for (let i = 0; i < count; i++) {
+
+            markers += `
+                <circle r="2.7" fill="#648363">
+
+                    <animateMotion
+                        path="${path}"
+                        dur="${duration}s"
+                        begin="${-i * duration / count}s"
+                        repeatCount="indefinite"/>
+
+                </circle>
+            `;
+
+        }
+
+        return markers;
+
+    }
+
+    // Draw the selected circuit
+
+    function drawCircuit() {
+
+        let values = getValues();
+
+        let voltage = formatValue(values.voltage);
+        let r1 = formatValue(values.r1);
+        let r2 = formatValue(values.r2);
+
+        let components = "";
+        let description = "";
+        let animation = "";
+
+        if (values.type === "single") {
+
+            components = `
+                <path class="wire"
+                    d="M40 50 H135 M215 50 H320"/>
+
+                ${resistor(135, 50, 80)}
+
+                <text class="diagram-label"
+                    x="175" y="20"
+                    text-anchor="middle">R01</text>
+
+                <text class="diagram-label"
+                    x="175" y="34"
+                    text-anchor="middle">${r1} Ω</text>
+            `;
+
+            description =
+                "A single resistor controls the current " +
+                "through one closed electrical path.";
+
+        }
+
+        else if (values.type === "series") {
+
+            components = `
+                <path class="wire"
+                    d="M40 50 H85 M145 50 H195 M255 50 H320"/>
+
+                ${resistor(85, 50, 60)}
+                ${resistor(195, 50, 60)}
+
+                <text class="diagram-label"
+                    x="115" y="20"
+                    text-anchor="middle">R01</text>
+
+                <text class="diagram-label"
+                    x="115" y="34"
+                    text-anchor="middle">${r1} Ω</text>
+
+                <text class="diagram-label"
+                    x="225" y="20"
+                    text-anchor="middle">R02</text>
+
+                <text class="diagram-label"
+                    x="225" y="34"
+                    text-anchor="middle">${r2} Ω</text>
+            `;
+
+            description =
+                "Resistors share a single current path. " +
+                "The same current flows through each component.";
+
+        }
+
+        else {
+
+            components = `
+                <path class="wire"
+                    d="M40 50 H145 M225 50 H320
+                       M95 50 V115 H145
+                       M225 115 H320"/>
+
+                ${resistor(145, 50, 80)}
+                ${resistor(145, 115, 80)}
+
+                <circle cx="95" cy="50" r="3"
+                        fill="#454c43"/>
+
+                <circle cx="320" cy="50" r="3"
+                        fill="#454c43"/>
+
+                <circle cx="320" cy="115" r="3"
+                        fill="#454c43"/>
+
+                <text class="diagram-label"
+                    x="185" y="20"
+                    text-anchor="middle">R01</text>
+
+                <text class="diagram-label"
+                    x="185" y="34"
+                    text-anchor="middle">${r1} Ω</text>
+
+                <text class="diagram-label"
+                    x="185" y="92"
+                    text-anchor="middle">R02</text>
+
+                <text class="diagram-label"
+                    x="185" y="104"
+                    text-anchor="middle">${r2} Ω</text>
+            `;
+
+            description =
+                "Parallel branches share the same voltage. " +
+                "The total current divides between the resistors.";
+
+        }
+
+        let currentIndicator = "";
+
+        if (validValues(values)) {
+
+            let resistance = totalResistance(values);
+            let current = values.voltage / resistance;
+
+            if (Number.isFinite(current)) {
+
+                let display = engineeringValue(current, "A");
+
+                currentIndicator = `
+                    <text class="current-label"
+                          x="180" y="162"
+                          text-anchor="middle">
+                        I = ${display.value} ${display.unit}
+                    </text>
+                `;
+
+                if (current > 0) {
+
+                    currentIndicator += `
+                        <path d="M220 180 H145
+                                 l8 -5 M145 180 l8 5"
+                              stroke="#648363"
+                              stroke-width="2"
+                              fill="none"/>
+                    `;
+
+                    // Animate only along straight wires.
+                    // Motion is illustrative, not physical speed.
+
+                    animation += currentMarkers(
+                        "M40 90 V50 H75", 2, 2.8
+                    );
+
+                    animation += currentMarkers(
+                        "M320 50 V180 H40 V110", 7, 8
+                    );
+
+                    if (values.type === "single") {
+
+                        animation += currentMarkers(
+                            "M215 50 H320", 2, 2.5
+                        );
+
+                    }
+
+                    else if (values.type === "series") {
+
+                        animation += currentMarkers(
+                            "M145 50 H195", 1, 1.5
+                        );
+
+                        animation += currentMarkers(
+                            "M255 50 H320", 1, 1.8
+                        );
+
+                    }
+
+                    else {
+
+                        animation += currentMarkers(
+                            "M95 50 H145", 1, 1.5
+                        );
+
+                        animation += currentMarkers(
+                            "M225 50 H320", 2, 2.5
+                        );
+
+                        animation += currentMarkers(
+                            "M95 50 V115 H145", 2, 3
+                        );
+
+                        animation += currentMarkers(
+                            "M225 115 H320", 2, 2.5
+                        );
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        el("diagram").innerHTML = `
+            <svg viewBox="0 0 360 230"
+                 role="img"
+                 aria-label="${values.type} DC circuit">
+
+                <defs>
+
+                    <pattern id="dotGrid"
+                             width="14"
+                             height="14"
+                             patternUnits="userSpaceOnUse">
+
+                        <circle cx="1" cy="1" r="0.7"
+                                fill="#d1d7cc"/>
+
+                    </pattern>
+
+                </defs>
+
+                <rect width="360" height="230"
+                      fill="url(#dotGrid)"/>
+
+                <path class="wire"
+                    d="M40 90 V50
+                       M40 110 V180 H320 V50"/>
+
+                <path class="wire"
+                    d="M24 90 H56 M30 110 H50"/>
+
+                <text class="diagram-label"
+                      x="18" y="80">+</text>
+
+                <text class="diagram-label"
+                      x="18" y="126">−</text>
+
+                <text class="diagram-label"
+                      x="63" y="96">V01</text>
+
+                <text class="diagram-label"
+                      x="63" y="110">${voltage} V</text>
+
+                ${components}
+                ${currentIndicator}
+                ${animation}
+
+                <text x="14" y="215"
+                      font-size="8"
+                      font-family="monospace"
+                      fill="#818c7b">
+                    IDEAL DC SCHEMATIC
+                </text>
+
+            </svg>
+        `;
+
+        el("circuitDescription").innerText = description;
+
+        el("circuitStatus").innerText =
+            "DC / " + circuitType.toUpperCase();
+
+    }
+
+    // Change the circuit topology
+
+    function setCircuit(type) {
+
+        circuitType = type;
+
+        document.querySelectorAll(".circuit-option")
+            .forEach(button => {
+
+                let active = button.dataset.type === type;
+
+                button.classList.toggle("active", active);
+
+                button.setAttribute(
+                    "aria-pressed", String(active)
+                );
+
+            });
+
+        el("secondResistor").hidden = type === "single";
+
+        refreshCircuit();
+
+    }
+
+    // Clear outdated results
+
+    function clearResults() {
+
+        el("resultResistance").innerText = "—";
+        el("resultCurrent").innerText = "—";
+        el("resultPower").innerText = "—";
+
+        el("resistanceUnit").innerText = "Ω";
+        el("currentUnit").innerText = "A";
+        el("powerUnit").innerText = "W";
+
+        el("analysis").hidden = true;
+        el("error").innerText = "";
+
+        el("outputStatus").innerText = "Ready to simulate";
+
+    }
+
+    function refreshCircuit() {
+
+        clearResults();
+        drawCircuit();
+
+    }
+
+    // Main calculation
+
+    function calculate() {
+
+        clearResults();
+
+        let values = getValues();
+
+        if (!validValues(values)) {
+
+            el("error").innerText =
+                "Enter a non-negative voltage and " +
+                "positive resistance values.";
+
+            return;
+
+        }
+
+        let resistance = totalResistance(values);
+        let current = values.voltage / resistance;
+        let power = values.voltage * current;
+
+        if (!Number.isFinite(resistance) ||
+            resistance <= 0 ||
+            !Number.isFinite(current) ||
+            !Number.isFinite(power)) {
+
+            el("error").innerText =
+                "These values are outside the supported range.";
+
+            return;
+
+        }
+
+        let r = engineeringValue(resistance, "Ω");
+        let i = engineeringValue(current, "A");
+        let p = engineeringValue(power, "W");
+
+        el("resultResistance").innerText = r.value;
+        el("resistanceUnit").innerText = r.unit;
+
+        el("resultCurrent").innerText = i.value;
+        el("currentUnit").innerText = i.unit;
+
+        el("resultPower").innerText = p.value;
+        el("powerUnit").innerText = p.unit;
+
+        let formula = "";
+        let title = "";
+        let concept = "";
+
+        if (values.type === "single") {
+
+            formula = "R = " + values.r1;
+
+            title = "Resistance shapes current.";
+
+            concept =
+                "At a constant voltage, increasing " +
+                "resistance decreases current. " +
+                "Reducing resistance allows more current " +
+                "to flow through the circuit.";
+
+        }
+
+        else if (values.type === "series") {
+
+            formula = "R = " + values.r1 +
+                " + " + values.r2;
+
+            title = "One path. One current.";
+
+            concept =
+                "Resistances add together in a series circuit. " +
+                "The same current flows through each resistor, " +
+                "while the source voltage is divided between them.";
+
+        }
+
+        else {
+
+            formula = "R = (" + values.r1 +
+                " × " + values.r2 + ") / (" +
+                values.r1 + " + " + values.r2 + ")";
+
+            title = "More paths. Less resistance.";
+
+            concept =
+                "Parallel branches provide additional paths " +
+                "for current. The equivalent resistance is " +
+                "smaller than either individual resistance.";
+
+        }
+
+        el("conceptTitle").innerText = title;
+        el("conceptText").innerText = concept;
+
+        el("resistanceFormula").innerText =
+            formula + " ≈ " +
+            formatValue(resistance) + " Ω";
+
+        el("currentFormula").innerText =
+            "I = " + values.voltage + " / " +
+            formatValue(resistance) + " ≈ " +
+            formatValue(current) + " A";
+
+        el("powerFormula").innerText =
+            "P = " + values.voltage + " × " +
+            formatValue(current) + " ≈ " +
+            formatValue(power) + " W";
+
+        el("analysis").hidden = false;
+
+        el("outputStatus").innerText =
+            "✓ Simulation complete";
+
+        drawCircuit();
+
+    }
+
+    function resetSimulator() {
+
+        el("voltage").value = "12";
+        el("resistance").value = "100";
+        el("resistance2").value = "200";
+
+        setCircuit("single");
+
+    }
+
+    // Practice mode
+
+    let correctAnswer = 0;
+    let score = 0;
+    let totalQuestions = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    let solution = "";
+    let hint = "";
+    let concept = "";
+    let answered = false;
+
+    function randomNumber(min, max) {
+
+        return Math.floor(
+            Math.random() * (max - min + 1)
+        ) + min;
+
+    }
+
+    function generateQuestion() {
+
+        let type = randomNumber(1, 3);
+
+        let question = "";
+        let unit = "";
+        let topic = "";
+
+        if (type === 1) {
+
+            let resistance = randomNumber(2, 10);
+            let current = randomNumber(1, 10);
+            let voltage = resistance * current;
+
+            correctAnswer = voltage / resistance;
+
+            topic = "Ohm's Law";
+
+            question = "A circuit has a voltage of " +
+                voltage + " V and a resistance of " +
+                resistance + " Ω. What is the current?";
+
+            hint =
+                "Use Ohm's Law. Divide voltage by resistance.";
+
+            solution =
+                "I = V / R = " + voltage +
+                " / " + resistance +
+                " = " + correctAnswer + " A";
+
+            concept =
+                "Voltage drives current, while resistance " +
+                "opposes the flow of current.";
+
+            unit = "A";
+
+        }
+
+        else if (type === 2) {
+
+            let r1 = randomNumber(1, 10) * 10;
+            let r2 = randomNumber(1, 10) * 10;
+
+            correctAnswer = r1 + r2;
+
+            topic = "Series circuits";
+
+            question = "Two resistors of " + r1 +
+                " Ω and " + r2 +
+                " Ω are connected in series. " +
+                "Find their total resistance.";
+
+            hint =
+                "Resistances in series add together.";
+
+            solution =
+                "R = " + r1 + " + " + r2 +
+                " = " + correctAnswer + " Ω";
+
+            concept =
+                "A series circuit has one current path. " +
+                "Adding another resistor increases " +
+                "the total resistance.";
+
+            unit = "Ω";
+
+        }
+
+        else {
+
+            let r1 = randomNumber(1, 10) * 10;
+            let r2 = randomNumber(1, 10) * 10;
+
+            correctAnswer = (r1 * r2) / (r1 + r2);
+
+            topic = "Parallel circuits";
+
+            question = "Two resistors of " + r1 +
+                " Ω and " + r2 +
+                " Ω are connected in parallel. " +
+                "Find their total resistance.";
+
+            hint =
+                "Multiply the resistances and divide " +
+                "by their sum. Round to two decimal places.";
+
+            solution =
+                "R = (" + r1 + " × " + r2 +
+                ") / (" + r1 + " + " + r2 +
+                ") ≈ " + correctAnswer.toFixed(2) + " Ω";
+
+            concept =
+                "Parallel branches create multiple current " +
+                "paths. The equivalent resistance is " +
+                "smaller than either individual resistance.";
+
+            unit = "Ω";
+
+        }
+
+        answered = false;
+
+        el("topic").innerText = topic;
+        el("question").innerText = question;
+        el("unit").innerText = unit;
+
+        el("answer").value = "";
+        el("feedback").innerText = "";
+        el("feedback").className = "";
+        el("solution").innerText = "";
+        el("hint").innerText = "";
+
+        el("checkButton").disabled = false;
+        el("hintButton").disabled = false;
+        el("answer").disabled = false;
+
+    }
+
+    function showHint() {
+
+        el("hint").innerText = "Hint — " + hint;
+
+    }
+
+    function checkAnswer() {
+
+        if (answered) {
+            return;
+        }
+
+        let answer = parseFloat(el("answer").value);
+
+        if (!Number.isFinite(answer)) {
+
+            el("feedback").innerText =
+                "Enter an answer to continue.";
+
+            el("feedback").className = "incorrect";
+
+            return;
+
+        }
+
+        answered = true;
+        totalQuestions++;
+
+        if (Math.abs(answer - correctAnswer) < 0.01) {
+
+            score++;
+            streak++;
+
+            bestStreak = Math.max(bestStreak, streak);
+
+            el("feedback").innerText =
+                "✓ Exactly right. Well done.";
+
+            el("feedback").className = "correct";
+
+        }
+
+        else {
+
+            streak = 0;
+
+            el("feedback").innerText =
+                "Not quite. Explore the solution below.";
+
+            el("feedback").className = "incorrect";
+
+        }
+
+        el("solution").innerText =
+            solution + "\n\n" + concept;
+
+        el("checkButton").disabled = true;
+        el("hintButton").disabled = true;
+        el("answer").disabled = true;
+
+        updateScore();
+
+    }
+
+    function updateScore() {
+
+        let accuracy = totalQuestions === 0
+            ? 0
+            : Math.round(score / totalQuestions * 100);
+
+        el("accuracy").innerText =
+            totalQuestions === 0 ? "—" : accuracy + "%";
+
+        el("correctCount").innerText = score;
+        el("totalCount").innerText = totalQuestions;
+
+        el("streakCount").innerText = streak;
+        el("bestStreak").innerText = bestStreak;
+
+        el("progressBar").style.width = accuracy + "%";
+
+        document.querySelector(".progress-track")
+            .setAttribute("aria-valuenow", accuracy);
+
+    }
+
+    function resetScore() {
+
+        score = 0;
+        totalQuestions = 0;
+        streak = 0;
+        bestStreak = 0;
+
+        updateScore();
+        generateQuestion();
+
+    }
+
+    // Keyboard shortcuts
+
+    el("answer").addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+            checkAnswer();
+        }
+
+    });
+
+    ["voltage", "resistance", "resistance2"]
+        .forEach(id => {
+
+            el(id).addEventListener("keydown", event => {
+
+                if (event.key === "Enter") {
+                    calculate();
+                }
+
+            });
+
+        });
+
+    // Initialize CircuitCoach
+
+    setCircuit("single");
+    calculate();
+    generateQuestion();
+    updateScore();
+    showPage("explore");
+
+</script>
+
+</body>
+</html>
